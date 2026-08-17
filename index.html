@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Soundboard · Pro</title>
+    <style>
+        /* --- RESET & BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0c;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 12px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- DISABLE SELECTION & FOCUS RINGS --- */
+        * {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        button, input, .param-slider {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .mixer {
+            max-width: 1200px;
+            width: 100%;
+            background: #121214;
+            border-radius: 24px;
+            padding: 20px 16px 24px;
+            border: 1px solid #2a2a2e;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8) !important;
+        }
+
+        /* --- HEADER / MASTER --- */
+        .mixer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #222226;
+            margin-bottom: 18px;
+        }
+
+        .mixer-header h1 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mixer-header h1 small {
+            font-weight: 400;
+            font-size: 0.65rem;
+            color: #666;
+            background: #1e1e22;
+            padding: 2px 10px;
+            border-radius: 40px;
+            border: 1px solid #333;
+        }
+
+        .master-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            background: #18181c;
+            padding: 6px 14px 6px 12px;
+            border-radius: 60px;
+            border: 1px solid #2a2a2e;
+        }
+
+        .master-fader {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .master-fader label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            font-weight: 600;
+        }
+        .master-fader input[type="range"] {
+            width: 100px;
+            height: 4px;
+            background: #2a2a2e;
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            accent-color: #ff3b3b;
+        }
+        .master-fader input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            border: 2px solid #ff6b6b;
+            cursor: pointer;
+        }
+        .master-fader input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            border: 2px solid #ff6b6b;
+            cursor: pointer;
+        }
+        .master-vol-display {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #ff3b3b;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .transport-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .transport-buttons button {
+            background: #222226;
+            border: 1px solid #333337;
+            color: #aaa;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: background 0.1s;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            font-family: inherit;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .transport-buttons button:hover {
+            background: #2c2c32;
+            color: #fff;
+        }
+        .transport-buttons .danger:hover {
+            background: #3a1a1a;
+            border-color: #ff3b3b;
+            color: #ff6b6b;
+        }
+        .transport-buttons .stop-all:hover {
+            background: #2a2a2e;
+            border-color: #ff3b3b;
+            color: #ff6b6b;
+        }
+        .transport-buttons .add-sound {
+            border-color: #2a4a3a;
+            color: #6aaa7a;
+        }
+        .transport-buttons .add-sound:hover {
+            background: #1a2a22;
+            border-color: #4a8a5a;
+            color: #8aff9a;
+        }
+        .transport-buttons .settings-toggle {
+            border-color: #3a3a5a;
+            color: #8888bb;
+            font-size: 0.9rem;
+        }
+        .transport-buttons .settings-toggle:hover {
+            background: #2a2a4a;
+            border-color: #6666aa;
+            color: #aaaaff;
+        }
+
+        /* --- SETTINGS PANEL --- */
+        .settings-panel {
+            display: none;
+            background: #18181c;
+            border: 1px solid #2a2a2e;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 14px 22px;
+            align-items: center;
+        }
+        .settings-panel.open {
+            display: flex;
+        }
+
+        .settings-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .settings-group label {
+            color: #888;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .settings-group .settings-input {
+            background: #0a0a0c;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #cc8888;
+            font-family: inherit;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            width: 48px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .settings-group .settings-input:focus {
+            border-color: #884444;
+        }
+        .settings-group .unit {
+            color: #555;
+            font-size: 0.55rem;
+        }
+
+        .settings-reset {
+            background: transparent;
+            border: 1px solid #333;
+            border-radius: 40px;
+            color: #888;
+            padding: 4px 16px;
+            font-family: inherit;
+            font-size: 0.55rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            height: 28px;
+        }
+        .settings-reset:hover {
+            border-color: #884444;
+            color: #aa8888;
+            background: #1a0a0a;
+        }
+
+        /* --- CHANNEL GRID --- */
+        .channels {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        /* --- CHANNEL STRIP (MODERN PAD) --- */
+        .channel {
+            background: #16161a;
+            border-radius: 16px;
+            border: 1px solid #242428;
+            padding: 14px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: border-color 0.15s;
+            position: relative;
+        }
+        .channel.active {
+            border-color: #3a2a2a;
+        }
+        .channel.playing {
+            border-color: #ff3b3b;
+            background: #1a1010;
+        }
+        .channel.looping {
+            border-color: #ff66aa !important;
+        }
+        .channel.ducked {
+            border-color: #ff8833 !important;
+        }
+        .channel.faded {
+            border-color: #33cccc !important;
+        }
+
+        /* LED */
+        .led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2a2a2e;
+            border: 1px solid #333;
+            flex-shrink: 0;
+            transition: background 0.1s;
+        }
+        .led.loaded {
+            background: #44aa44;
+            border-color: #66cc66;
+        }
+        .led.playing-led {
+            background: #ff3b3b;
+            border-color: #ff6b6b;
+            animation: pulse 0.8s infinite alternate;
+        }
+        .led.looping-led {
+            background: #ff66aa;
+            border-color: #ff88cc;
+            animation: pulse 0.5s infinite alternate;
+        }
+        .led.ducked-led {
+            background: #ff8833;
+            border-color: #ffaa44;
+            animation: pulse 0.6s infinite alternate;
+        }
+        .led.faded-led {
+            background: #33cccc;
+            border-color: #66eeee;
+            animation: pulse 0.7s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .channel-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 6px;
+        }
+
+        .channel-key {
+            background: #222226;
+            border-radius: 40px;
+            padding: 0 10px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #666;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            letter-spacing: 0.5px;
+            border: 1px solid #333;
+        }
+
+        .channel-name-input {
+            background: transparent;
+            border: none;
+            color: #dddddd;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-align: center;
+            flex: 1;
+            padding: 4px 4px;
+            min-width: 30px;
+            cursor: text;
+            border-bottom: 1px dashed #333;
+        }
+        .channel-name-input:focus {
+            border-bottom-color: #884444;
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: #444;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        .remove-btn:hover {
+            color: #ff4444;
+        }
+
+        /* --- LOAD BUTTON --- */
+        .load-btn {
+            background: #1e1e22;
+            border: 1px solid #2a2a2e;
+            border-radius: 40px;
+            color: #888;
+            padding: 6px 10px;
+            font-size: 0.55rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin: 4px 0 6px;
+            width: 100%;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+            text-transform: uppercase;
+            height: 28px;
+        }
+        .load-btn:hover {
+            background: #2a2a2e;
+            border-color: #444;
+            color: #aaa;
+        }
+        .load-btn.loaded-file {
+            border-color: #3a5a3a;
+            color: #66aa66;
+            background: #121a12;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* --- SLICK SLIDERS (for channel params) --- */
+        .slick-slider {
+            width: 100%;
+            height: 4px;
+            background: #2a2a2e;
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            accent-color: #ff3b3b;
+            cursor: pointer;
+        }
+        .slick-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            border: 2px solid #ff6b6b;
+            cursor: pointer;
+        }
+        .slick-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            border: 2px solid #ff6b6b;
+            cursor: pointer;
+        }
+
+        /* --- COLLAPSIBLE PARAMS --- */
+        .params-toggle {
+            background: transparent;
+            border: 1px solid #2a2a2e;
+            border-radius: 40px;
+            color: #666;
+            font-size: 0.5rem;
+            padding: 2px 10px;
+            cursor: pointer;
+            font-family: inherit;
+            width: 100%;
+            text-align: center;
+            margin: 4px 0 2px;
+            letter-spacing: 0.5px;
+            height: 22px;
+            transition: background 0.1s;
+            font-weight: 600;
+        }
+        .params-toggle:hover {
+            border-color: #444;
+            color: #999;
+            background: #1a1a1e;
+        }
+
+        .params-panel {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            background: #0e0e10;
+            padding: 10px 8px 8px;
+            border-radius: 12px;
+            border: 1px solid #1e1e22;
+            margin-top: 6px;
+        }
+        .params-panel.open {
+            display: flex;
+        }
+
+        .param-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: space-between;
+        }
+        .param-row label {
+            color: #888;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            min-width: 28px;
+        }
+        .param-row input[type="range"] {
+            flex: 1;
+            height: 3px;
+            background: #2a2a2e;
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            accent-color: #ff6b6b;
+            cursor: pointer;
+        }
+        .param-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            border: 2px solid #ff8888;
+            cursor: pointer;
+        }
+        .param-row input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            border: 2px solid #ff8888;
+            cursor: pointer;
+        }
+        .param-value {
+            color: #aaa;
+            font-size: 0.6rem;
+            font-weight: 500;
+            min-width: 32px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* --- TRANSPORT ROW (Play/Stop) --- */
+        .transport-row {
+            display: flex;
+            gap: 6px;
+            margin: 6px 0 4px;
+            width: 100%;
+            justify-content: center;
+        }
+        .transport-row button {
+            border: 1px solid #2a2a2e;
+            border-radius: 40px;
+            background: #1a1a1e;
+            padding: 6px 16px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            height: 34px;
+            min-width: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .transport-row .btn-play {
+            border-color: #3a2a2a;
+            color: #ff6b6b;
+            background: #120a0a;
+            flex: 1;
+        }
+        .transport-row .btn-play:hover {
+            background: #1a1010;
+            border-color: #ff3b3b;
+            color: #ff8888;
+        }
+        .transport-row .btn-play:active {
+            transform: scale(0.95);
+        }
+        .transport-row .btn-stop {
+            border-color: #2a1a1a;
+            color: #884444;
+            flex: 0.5;
+        }
+        .transport-row .btn-stop:hover {
+            border-color: #662222;
+            color: #cc6666;
+            background: #1a0a0a;
+        }
+
+        /* --- VOLUME BAR (now a sleek slider) --- */
+        .vol-slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 4px;
+        }
+        .vol-slider-wrap label {
+            color: #666;
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .vol-slider-wrap input[type="range"] {
+            flex: 1;
+            height: 3px;
+            background: #2a2a2e;
+            border-radius: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            accent-color: #ff3b3b;
+            cursor: pointer;
+        }
+        .vol-slider-wrap input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            border: 2px solid #ff6b6b;
+            cursor: pointer;
+        }
+        .vol-slider-wrap input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff3b3b;
+            border: 2px solid #ff6b6b;
+            cursor: pointer;
+        }
+        .vol-slider-wrap .vol-value {
+            color: #aaa;
+            font-size: 0.6rem;
+            font-weight: 500;
+            min-width: 32px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .file-status {
+            font-size: 0.45rem;
+            color: #555;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            text-align: center;
+            height: 14px;
+            font-family: monospace;
+        }
+
+        .loop-status, .duck-status, .fade-status {
+            font-size: 0.45rem;
+            font-weight: 700;
+            height: 14px;
+            margin-top: 1px;
+            text-align: center;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .loop-status { color: #ff66aa; }
+        .duck-status { color: #ff8833; }
+        .fade-status { color: #33cccc; }
+
+        /* --- STATUS BAR --- */
+        .status-bar {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #1e1e22;
+            font-size: 0.7rem;
+            color: #555;
+            text-align: center;
+            min-height: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-family: monospace;
+            background: #0e0e10;
+            border-radius: 60px;
+            padding: 8px 16px;
+            border: 1px solid #1a1a1e;
+        }
+        .status-bar .key {
+            background: #1a1a1e;
+            border: 1px solid #2a2a2e;
+            border-radius: 4px;
+            padding: 0 8px;
+            color: #888;
+            font-size: 0.65rem;
+        }
+        .status-bar .highlight { color: #ff6b6b; font-weight: 600; }
+        .status-bar .loop-hint { color: #ff66aa; font-weight: 600; }
+        .status-bar .duck-hint { color: #ff8833; font-weight: 600; }
+        .status-bar .fade-hint { color: #33cccc; font-weight: 600; }
+
+        /* --- RESPONSIVE TWEAKS --- */
+        @media (max-width: 700px) {
+            .mixer-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .master-section {
+                border-radius: 40px;
+                justify-content: space-between;
+                padding: 6px 14px;
+            }
+            .channels {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            .transport-buttons button {
+                font-size: 0.6rem;
+                padding: 6px 10px;
+                height: 32px;
+            }
+            .master-fader input[type="range"] {
+                width: 70px;
+            }
+        }
+        @media (max-width: 450px) {
+            .channels {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .mixer {
+                padding: 12px 8px;
+                border-radius: 16px;
+            }
+            .channel {
+                padding: 10px 6px;
+            }
+            .transport-row .btn-play {
+                font-size: 0.6rem;
+                min-width: 40px;
+                padding: 4px 10px;
+            }
+            .transport-row .btn-stop {
+                font-size: 0.6rem;
+                min-width: 30px;
+                padding: 4px 8px;
+            }
+            .settings-panel {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .settings-group {
+                justify-content: space-between;
+            }
+        }
+        @media (max-width: 380px) {
+            .channels {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .channel-key {
+                font-size: 0.5rem;
+                padding: 0 6px;
+                height: 18px;
+            }
+            .channel-name-input {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mixer">
+    <!-- HEADER -->
+    <div class="mixer-header">
+        <h1>
+            🎛️ Soundboard
+            <small>pro</small>
+        </h1>
+        <div class="master-section">
+            <div class="master-fader">
+                <label>Master</label>
+                <input type="range" id="masterVol" min="0" max="100" value="100" />
+                <span class="master-vol-display" id="masterDisplay">100%</span>
+            </div>
+            <div class="transport-buttons">
+                <button class="stop-all" id="stopAllBtn">⏹ Stop</button>
+                <button class="add-sound" id="addSoundBtn">+ Add</button>
+                <button class="settings-toggle" id="settingsToggle">⚙</button>
+                <button class="danger" id="clearAllBtn">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS PANEL (Global) -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-group">
+            <label>Duck Down</label>
+            <input type="number" class="settings-input" id="duckDownSpeed" value="2.5" step="0.1" min="0.1" max="30" />
+            <span class="unit">sec</span>
+        </div>
+        <div class="settings-group">
+            <label>Duck Up</label>
+            <input type="number" class="settings-input" id="duckUpSpeed" value="3.5" step="0.1" min="0.1" max="30" />
+            <span class="unit">sec</span>
+        </div>
+        <div class="settings-group">
+            <label>Fade (R)</label>
+            <input type="number" class="settings-input" id="fadeSpeed" value="2.5" step="0.1" min="0.1" max="30" />
+            <span class="unit">sec</span>
+        </div>
+        <button class="settings-reset" id="resetSettingsBtn">Reset</button>
+    </div>
+
+    <!-- CHANNELS -->
+    <div class="channels" id="channelGrid"></div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar" id="statusBar">
+        <span><span class="key">1–8</span> toggle · <span class="key">Space</span> stop · <span class="key">Q</span> loop · <span class="key">W</span> duck · <span class="key">R</span> fade · <span class="key">+/-</span> master</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- CONFIG: GLOBAL FADE SETTINGS ---
+        const config = {
+            duckDown: 2.5,
+            duckUp: 3.5,
+            fade: 2.5
+        };
+
+        const duckDownInput = document.getElementById('duckDownSpeed');
+        const duckUpInput = document.getElementById('duckUpSpeed');
+        const fadeInput = document.getElementById('fadeSpeed');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const settingsToggle = document.getElementById('settingsToggle');
+        const masterSlider = document.getElementById('masterVol');
+        const masterDisplay = document.getElementById('masterDisplay');
+
+        // --- STATE ---
+        let audioCtx = null;
+        let masterGain = null;
+        let masterVolume = 1.0;
+        let channels = [];
+        let lastPlayedChannel = null;
+
+        const grid = document.getElementById('channelGrid');
+        const statusBar = document.getElementById('statusBar');
+
+        let nextId = 0;
+
+        // --- SETTINGS UI ---
+        function updateConfigFromUI() {
+            config.duckDown = parseFloat(duckDownInput.value) || 2.5;
+            config.duckUp = parseFloat(duckUpInput.value) || 3.5;
+            config.fade = parseFloat(fadeInput.value) || 2.5;
+            config.duckDown = Math.max(0.1, Math.min(30, config.duckDown));
+            config.duckUp = Math.max(0.1, Math.min(30, config.duckUp));
+            config.fade = Math.max(0.1, Math.min(30, config.fade));
+            duckDownInput.value = config.duckDown;
+            duckUpInput.value = config.duckUp;
+            fadeInput.value = config.fade;
+        }
+
+        function resetSettings() {
+            config.duckDown = 2.5;
+            config.duckUp = 3.5;
+            config.fade = 2.5;
+            duckDownInput.value = 2.5;
+            duckUpInput.value = 3.5;
+            fadeInput.value = 2.5;
+            setStatus('Settings reset', false);
+        }
+
+        let statusTimeout = null;
+        function setStatus(msg, isPermanent = false) {
+            if (statusTimeout) clearTimeout(statusTimeout);
+            statusBar.innerHTML = msg;
+            if (!isPermanent) {
+                statusTimeout = setTimeout(() => {
+                    statusBar.innerHTML = `<span><span class="key">1–8</span> toggle · <span class="key">Space</span> stop · <span class="key">Q</span> loop · <span class="key">W</span> duck · <span class="key">R</span> fade · <span class="key">+/-</span> master</span>`;
+                }, 4000);
+            }
+        }
+
+        // --- LINEAR GAIN RAMP ---
+        function linearGainRamp(gainNode, startVal, endVal, duration, callback) {
+            if (duration <= 0) {
+                gainNode.gain.value = endVal;
+                if (callback) callback();
+                return;
+            }
+            const startTime = performance.now();
+            function update() {
+                const now = performance.now();
+                const elapsed = now - startTime;
+                let progress = Math.min(elapsed / duration, 1);
+                const currentVal = startVal + (endVal - startVal) * progress;
+                gainNode.gain.value = currentVal;
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    gainNode.gain.value = endVal;
+                    if (callback) callback();
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        // --- AUDIO ENGINE ---
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = masterVolume;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function getMaster() { return masterVolume; }
+
+        // --- MASTER VOLUME ---
+        masterSlider.addEventListener('input', () => {
+            const val = parseInt(masterSlider.value, 10);
+            masterVolume = val / 100;
+            masterDisplay.textContent = val + '%';
+            if (masterGain) masterGain.gain.value = masterVolume;
+            channels.forEach(ch => ch.updateMaster(masterVolume));
+            setStatus('MASTER: ' + val + '%', false);
+        });
+
+        // --- SETTINGS TOGGLE ---
+        settingsToggle.addEventListener('click', () => {
+            settingsPanel.classList.toggle('open');
+            settingsToggle.textContent = settingsPanel.classList.contains('open') ? '✕' : '⚙';
+        });
+
+        // --- SETTINGS INPUT EVENTS ---
+        [duckDownInput, duckUpInput, fadeInput].forEach(input => {
+            input.addEventListener('change', () => {
+                updateConfigFromUI();
+                setStatus('Settings updated', false);
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    updateConfigFromUI();
+                    setStatus('Settings updated', false);
+                }
+            });
+        });
+
+        document.getElementById('resetSettingsBtn').addEventListener('click', resetSettings);
+
+        // --- CHANNEL CLASS ---
+        class Channel {
+            constructor(name, initialKey) {
+                this.id = nextId++;
+                this.name = name;
+                this.key = initialKey || null;
+                this.buffer = null;
+                this.loaded = false;
+                this.volume = 1.0;
+                this.playLevel = 1.0;
+                this.fadeInTime = 0.0;
+                this.fadeOutTime = 0.0;
+
+                this.source = null;
+                this.gainNode = null;
+                this.fileName = '';
+                this.isLooping = false;
+                this.isDucked = false;
+                this.isFaded = false;
+                this.isRamping = false;
+                this.element = null;
+                this._createUI();
+            }
+
+            _createUI() {
+                const strip = document.createElement('div');
+                strip.className = 'channel';
+                strip.dataset.id = this.id;
+
+                // TOP
+                const top = document.createElement('div');
+                top.className = 'channel-top';
+
+                const led = document.createElement('div');
+                led.className = 'led';
+                led.id = `led-${this.id}`;
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'channel-name-input';
+                nameInput.value = this.name;
+                nameInput.spellcheck = false;
+                nameInput.addEventListener('change', () => {
+                    this.name = nameInput.value.trim() || 'SOUND';
+                    nameInput.value = this.name;
+                });
+                nameInput.addEventListener('click', (e) => e.stopPropagation());
+
+                const keySpan = document.createElement('span');
+                keySpan.className = 'channel-key';
+                keySpan.textContent = this.key !== null ? this.key : '—';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.textContent = '✕';
+                removeBtn.title = 'Remove';
+                removeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this._remove();
+                });
+
+                top.appendChild(led);
+                top.appendChild(nameInput);
+                top.appendChild(keySpan);
+                top.appendChild(removeBtn);
+
+                // LOAD
+                const loadBtn = document.createElement('button');
+                loadBtn.className = 'load-btn';
+                loadBtn.textContent = '📂 Load';
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'audio/*';
+                fileInput.className = 'file-input';
+                fileInput.addEventListener('change', (e) => this._onFileSelect(e));
+                loadBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    fileInput.click();
+                });
+
+                const status = document.createElement('div');
+                status.className = 'file-status';
+                status.textContent = '—';
+
+                // PARAMS TOGGLE
+                const toggleBtn = document.createElement('button');
+                toggleBtn.className = 'params-toggle';
+                toggleBtn.textContent = '▼ PARAMS';
+                toggleBtn.addEventListener('click', () => {
+                    panel.classList.toggle('open');
+                    toggleBtn.textContent = panel.classList.contains('open') ? '▲ PARAMS' : '▼ PARAMS';
+                });
+
+                const panel = document.createElement('div');
+                panel.className = 'params-panel';
+
+                // LVL
+                const lvlRow = document.createElement('div');
+                lvlRow.className = 'param-row';
+                const lvlLabel = document.createElement('label');
+                lvlLabel.textContent = 'LVL';
+                const lvlSlider = document.createElement('input');
+                lvlSlider.type = 'range';
+                lvlSlider.className = 'slick-slider';
+                lvlSlider.min = 0;
+                lvlSlider.max = 100;
+                lvlSlider.value = 100;
+                const lvlVal = document.createElement('span');
+                lvlVal.className = 'param-value';
+                lvlVal.textContent = '100%';
+                lvlSlider.addEventListener('input', () => {
+                    this.playLevel = parseInt(lvlSlider.value, 10) / 100;
+                    lvlVal.textContent = Math.round(this.playLevel * 100) + '%';
+                });
+                lvlRow.appendChild(lvlLabel);
+                lvlRow.appendChild(lvlSlider);
+                lvlRow.appendChild(lvlVal);
+
+                // FIN
+                const finRow = document.createElement('div');
+                finRow.className = 'param-row';
+                const finLabel = document.createElement('label');
+                finLabel.textContent = 'FIN';
+                const finSlider = document.createElement('input');
+                finSlider.type = 'range';
+                finSlider.className = 'slick-slider';
+                finSlider.min = 0;
+                finSlider.max = 100;
+                finSlider.value = 0;
+                const finVal = document.createElement('span');
+                finVal.className = 'param-value';
+                finVal.textContent = '0.0s';
+                finSlider.addEventListener('input', () => {
+                    this.fadeInTime = parseInt(finSlider.value, 10) / 10;
+                    finVal.textContent = this.fadeInTime.toFixed(1) + 's';
+                });
+                finRow.appendChild(finLabel);
+                finRow.appendChild(finSlider);
+                finRow.appendChild(finVal);
+
+                // FOT
+                const fotRow = document.createElement('div');
+                fotRow.className = 'param-row';
+                const fotLabel = document.createElement('label');
+                fotLabel.textContent = 'FOT';
+                const fotSlider = document.createElement('input');
+                fotSlider.type = 'range';
+                fotSlider.className = 'slick-slider';
+                fotSlider.min = 0;
+                fotSlider.max = 100;
+                fotSlider.value = 0;
+                const fotVal = document.createElement('span');
+                fotVal.className = 'param-value';
+                fotVal.textContent = '0.0s';
+                fotSlider.addEventListener('input', () => {
+                    this.fadeOutTime = parseInt(fotSlider.value, 10) / 10;
+                    fotVal.textContent = this.fadeOutTime.toFixed(1) + 's';
+                });
+                fotRow.appendChild(fotLabel);
+                fotRow.appendChild(fotSlider);
+                fotRow.appendChild(fotVal);
+
+                panel.appendChild(lvlRow);
+                panel.appendChild(finRow);
+                panel.appendChild(fotRow);
+
+                // TRANSPORT
+                const tRow = document.createElement('div');
+                tRow.className = 'transport-row';
+
+                const playBtn = document.createElement('button');
+                playBtn.className = 'btn-play';
+                playBtn.textContent = '▶ Play';
+                playBtn.addEventListener('click', () => this.play());
+
+                const stopBtn = document.createElement('button');
+                stopBtn.className = 'btn-stop';
+                stopBtn.textContent = '■';
+                stopBtn.addEventListener('click', () => this.stop());
+
+                tRow.appendChild(playBtn);
+                tRow.appendChild(stopBtn);
+
+                // VOLUME SLIDER
+                const volWrap = document.createElement('div');
+                volWrap.className = 'vol-slider-wrap';
+                const volLabel = document.createElement('label');
+                volLabel.textContent = 'Vol';
+                const volSlider = document.createElement('input');
+                volSlider.type = 'range';
+                volSlider.className = 'slick-slider';
+                volSlider.min = 0;
+                volSlider.max = 100;
+                volSlider.value = 100;
+                const volVal = document.createElement('span');
+                volVal.className = 'vol-value';
+                volVal.textContent = '100%';
+                volSlider.addEventListener('input', () => {
+                    this.volume = parseInt(volSlider.value, 10) / 100;
+                    volVal.textContent = Math.round(this.volume * 100) + '%';
+                    if (this.gainNode) {
+                        const target = this._computeTargetVolume();
+                        linearGainRamp(this.gainNode, this.gainNode.gain.value, target, 200);
+                    }
+                    setStatus(this.name + ' VOL: ' + Math.round(this.volume * 100) + '%', false);
+                });
+                volWrap.appendChild(volLabel);
+                volWrap.appendChild(volSlider);
+                volWrap.appendChild(volVal);
+
+                // STATUS LINES
+                const loopStatus = document.createElement('div');
+                loopStatus.className = 'loop-status';
+                const duckStatus = document.createElement('div');
+                duckStatus.className = 'duck-status';
+                const fadeStatus = document.createElement('div');
+                fadeStatus.className = 'fade-status';
+
+                // ASSEMBLE
+                strip.appendChild(top);
+                strip.appendChild(loadBtn);
+                strip.appendChild(fileInput);
+                strip.appendChild(status);
+                strip.appendChild(toggleBtn);
+                strip.appendChild(panel);
+                strip.appendChild(tRow);
+                strip.appendChild(volWrap);
+                strip.appendChild(loopStatus);
+                strip.appendChild(duckStatus);
+                strip.appendChild(fadeStatus);
+
+                this.element = strip;
+                this.led = led;
+                this.nameInput = nameInput;
+                this.loadBtn = loadBtn;
+                this.fileInput = fileInput;
+                this.status = status;
+                this.playBtn = playBtn;
+                this.stopBtn = stopBtn;
+                this.volSlider = volSlider;
+                this.volVal = volVal;
+                this.loopStatus = loopStatus;
+                this.duckStatus = duckStatus;
+                this.fadeStatus = fadeStatus;
+                this.toggleBtn = toggleBtn;
+                this.panel = panel;
+                this.lvlSlider = lvlSlider;
+                this.lvlVal = lvlVal;
+                this.finSlider = finSlider;
+                this.finVal = finVal;
+                this.fotSlider = fotSlider;
+                this.fotVal = fotVal;
+
+                grid.appendChild(strip);
+            }
+
+            _remove() {
+                this.stop();
+                if (this.element) {
+                    this.element.remove();
+                }
+                const idx = channels.indexOf(this);
+                if (idx !== -1) {
+                    channels.splice(idx, 1);
+                }
+                if (lastPlayedChannel === this) {
+                    lastPlayedChannel = null;
+                }
+                setStatus('Removed: ' + this.name, false);
+            }
+
+            _onFileSelect(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                this.fileName = file.name;
+                this.status.textContent = 'loading...';
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const arrayBuf = ev.target.result;
+                    const ctx = initAudio();
+                    ctx.decodeAudioData(arrayBuf, (buffer) => {
+                        this.buffer = buffer;
+                        this.loaded = true;
+                        this.status.textContent = '✓ ' + file.name;
+                        this.led.className = 'led loaded';
+                        this.element.classList.add('active');
+                        this.loadBtn.textContent = '🔄 Replace';
+                        this.loadBtn.classList.add('loaded-file');
+                        setStatus('LOADED: ' + file.name, false);
+                    }, (err) => {
+                        console.error('Decode error:', err);
+                        this.status.textContent = '✗ ERR';
+                        this.loaded = false;
+                        setStatus('DECODE FAIL: ' + file.name, false);
+                    });
+                };
+                reader.readAsArrayBuffer(file);
+                e.target.value = '';
+            }
+
+            _computeTargetVolume() {
+                let base = this.playLevel * this.volume * getMaster();
+                if (this.isFaded) return 0;
+                if (this.isDucked) return base * 0.17;
+                return base;
+            }
+
+            _applyVolume(duration = 200, callback) {
+                if (!this.gainNode) {
+                    if (callback) callback();
+                    return;
+                }
+                const target = this._computeTargetVolume();
+                const current = this.gainNode.gain.value;
+                if (Math.abs(current - target) < 0.001) {
+                    if (callback) callback();
+                    return;
+                }
+                this.isRamping = true;
+                linearGainRamp(this.gainNode, current, target, duration, () => {
+                    this.isRamping = false;
+                    if (callback) callback();
+                });
+            }
+
+            play() {
+                lastPlayedChannel = this;
+
+                if (this.isDucked) {
+                    this.isDucked = false;
+                    this.element.classList.remove('ducked');
+                    this.duckStatus.textContent = '';
+                }
+                if (this.isFaded) {
+                    this.isFaded = false;
+                    this.element.classList.remove('faded');
+                    this.fadeStatus.textContent = '';
+                }
+
+                if (!this.loaded || !this.buffer) {
+                    this.status.textContent = 'LOAD FIRST';
+                    setStatus('⚠️ ' + this.name + ': no audio', false);
+                    setTimeout(() => {
+                        this.status.textContent = this.fileName ? '✓ ' + this.fileName : '—';
+                    }, 1500);
+                    return;
+                }
+
+                // TOGGLE: if playing, stop
+                if (this.source) {
+                    this.stop();
+                    return;
+                }
+
+                const ctx = initAudio();
+                this.isRamping = false;
+
+                const src = ctx.createBufferSource();
+                src.buffer = this.buffer;
+                src.loop = this.isLooping;
+
+                const gain = ctx.createGain();
+                const targetGain = this._computeTargetVolume();
+                if (this.fadeInTime > 0) {
+                    gain.gain.value = 0;
+                } else {
+                    gain.gain.value = targetGain;
+                }
+
+                src.connect(gain);
+                gain.connect(masterGain);
+                src.start(0);
+
+                this.source = src;
+                this.gainNode = gain;
+                this.element.classList.add('playing');
+
+                if (this.fadeInTime > 0) {
+                    const durMs = this.fadeInTime * 1000;
+                    this.isRamping = true;
+                    linearGainRamp(gain, 0, targetGain, durMs, () => {
+                        this.isRamping = false;
+                    });
+                    this.led.className = 'led playing-led';
+                    setStatus('FADE IN: ' + this.name + ' (' + this.fadeInTime + 's)', true);
+                } else {
+                    this.led.className = 'led playing-led';
+                    setStatus('PLAY: ' + this.name, false);
+                }
+
+                if (this.isLooping) {
+                    this.led.className = 'led looping-led';
+                    this.element.classList.add('looping');
+                    this.loopStatus.textContent = '🔁 LOOP';
+                } else {
+                    this.element.classList.remove('looping');
+                    this.loopStatus.textContent = '';
+                }
+                this.duckStatus.textContent = '';
+                this.fadeStatus.textContent = '';
+                this.element.classList.remove('ducked', 'faded');
+
+                src.onended = () => {
+                    if (this.source === src) {
+                        this.source = null;
+                        this.gainNode = null;
+                        this.led.className = this.loaded ? 'led loaded' : 'led';
+                        this.element.classList.remove('playing', 'looping', 'ducked', 'faded');
+                        this.loopStatus.textContent = '';
+                        this.duckStatus.textContent = '';
+                        this.fadeStatus.textContent = '';
+                        this.isLooping = false;
+                        this.isDucked = false;
+                        this.isFaded = false;
+                        this.isRamping = false;
+                    }
+                };
+            }
+
+            stop() {
+                if (!this.source) return;
+
+                this.isRamping = false;
+                const currentGain = this.gainNode.gain.value;
+                const targetGain = 0;
+
+                if (this.fadeOutTime > 0) {
+                    const durMs = this.fadeOutTime * 1000;
+                    this.isRamping = true;
+                    const src = this.source;
+                    const gain = this.gainNode;
+                    const channel = this;
+
+                    src.onended = () => {
+                        if (channel.source === src) {
+                            channel.source = null;
+                            channel.gainNode = null;
+                            channel.led.className = channel.loaded ? 'led loaded' : 'led';
+                            channel.element.classList.remove('playing', 'looping', 'ducked', 'faded');
+                            channel.loopStatus.textContent = '';
+                            channel.duckStatus.textContent = '';
+                            channel.fadeStatus.textContent = '';
+                            channel.isLooping = false;
+                            channel.isDucked = false;
+                            channel.isFaded = false;
+                            channel.isRamping = false;
+                        }
+                    };
+
+                    linearGainRamp(gain, currentGain, targetGain, durMs, () => {
+                        if (channel.source === src) {
+                            try { src.stop(); } catch (e) {}
+                            channel.source = null;
+                            channel.gainNode = null;
+                            channel.led.className = channel.loaded ? 'led loaded' : 'led';
+                            channel.element.classList.remove('playing', 'looping', 'ducked', 'faded');
+                            channel.loopStatus.textContent = '';
+                            channel.duckStatus.textContent = '';
+                            channel.fadeStatus.textContent = '';
+                            channel.isLooping = false;
+                            channel.isDucked = false;
+                            channel.isFaded = false;
+                            channel.isRamping = false;
+                        }
+                    });
+                    setStatus('FADE OUT: ' + this.name + ' (' + this.fadeOutTime + 's)', true);
+                } else {
+                    try { this.source.stop(); } catch (e) {}
+                    this.source = null;
+                    this.gainNode = null;
+                    this.led.className = this.loaded ? 'led loaded' : 'led';
+                    this.element.classList.remove('playing', 'looping', 'ducked', 'faded');
+                    this.loopStatus.textContent = '';
+                    this.duckStatus.textContent = '';
+                    this.fadeStatus.textContent = '';
+                    this.isLooping = false;
+                    this.isDucked = false;
+                    this.isFaded = false;
+                    this.isRamping = false;
+                    setStatus('STOP: ' + this.name, false);
+                }
+            }
+
+            toggleDuck() {
+                if (!this.gainNode) {
+                    setStatus('⚠️ ' + this.name + ' not playing', false);
+                    return;
+                }
+                if (this.isFaded) {
+                    this.isFaded = false;
+                    this.element.classList.remove('faded');
+                    this.fadeStatus.textContent = '';
+                    this.led.className = 'led playing-led';
+                }
+
+                this.isDucked = !this.isDucked;
+                if (this.isDucked) {
+                    this.element.classList.add('ducked');
+                    this.led.className = 'led ducked-led';
+                    this.duckStatus.textContent = '🔇 DUCK';
+                    setStatus('DUCK ' + this.name + ' → 17%', true);
+                } else {
+                    this.element.classList.remove('ducked');
+                    this.duckStatus.textContent = '';
+                    this.led.className = this.isLooping ? 'led looping-led' : 'led playing-led';
+                    setStatus('RESTORE ' + this.name, false);
+                }
+                const duration = this.isDucked ? (config.duckDown * 1000) : (config.duckUp * 1000);
+                this._applyVolume(duration);
+            }
+
+            toggleFade() {
+                if (!this.gainNode) {
+                    setStatus('⚠️ ' + this.name + ' not playing', false);
+                    return;
+                }
+
+                this.isFaded = !this.isFaded;
+
+                if (this.isFaded) {
+                    this.element.classList.add('faded');
+                    this.led.className = 'led faded-led';
+                    this.fadeStatus.textContent = '🌀 FADE';
+                    setStatus('FADE OUT: ' + this.name + ' → 0%', true);
+                } else {
+                    this.element.classList.remove('faded');
+                    this.fadeStatus.textContent = '';
+                    if (this.isDucked) {
+                        this.led.className = 'led ducked-led';
+                        setStatus('FADE IN: ' + this.name + ' (ducked)', false);
+                    } else {
+                        this.led.className = this.isLooping ? 'led looping-led' : 'led playing-led';
+                        setStatus('FADE IN: ' + this.name, false);
+                    }
+                }
+                const duration = config.fade * 1000;
+                this._applyVolume(duration);
+            }
+
+            toggleLoop() {
+                if (!this.source) {
+                    setStatus('⚠️ ' + this.name + ': play first', false);
+                    return;
+                }
+                this.isLooping = !this.isLooping;
+                this.source.loop = this.isLooping;
+                if (this.isLooping) {
+                    this.led.className = 'led looping-led';
+                    this.element.classList.add('looping');
+                    this.loopStatus.textContent = '🔁 LOOP';
+                    setStatus('LOOP ON: ' + this.name, true);
+                } else {
+                    this.led.className = 'led playing-led';
+                    this.element.classList.remove('looping');
+                    this.loopStatus.textContent = '';
+                    setStatus('LOOP OFF: ' + this.name, false);
+                }
+            }
+
+            updateMaster(vol) {
+                if (this.gainNode && !this.isRamping) {
+                    const target = this._computeTargetVolume();
+                    const current = this.gainNode.gain.value;
+                    if (Math.abs(current - target) > 0.001) {
+                        linearGainRamp(this.gainNode, current, target, 150);
+                    }
+                }
+            }
+        }
+
+        // --- ADD NEW SOUND ---
+        function addSound(name) {
+            const existingKeys = channels.map(ch => ch.key).filter(k => k !== null);
+            let key = null;
+            for (let i = 1; i <= 8; i++) {
+                if (!existingKeys.includes(i.toString())) {
+                    key = i.toString();
+                    break;
+                }
+            }
+            const ch = new Channel(name || 'SOUND', key);
+            channels.push(ch);
+            setStatus('Added: ' + ch.name, false);
+            return ch;
+        }
+
+        // --- INIT with 8 default sounds ---
+        function initDefault() {
+            const defaultNames = ['FAN', 'DOOR', 'CROWD', 'BOOK', 'CHAIR', 'TYPING', 'NOTIF', 'BELL'];
+            defaultNames.forEach((name, i) => {
+                const key = (i + 1).toString();
+                const ch = new Channel(name, key);
+                channels.push(ch);
+            });
+        }
+
+        // --- STOP ALL ---
+        document.getElementById('stopAllBtn').addEventListener('click', () => {
+            channels.forEach(ch => ch.stop());
+            setStatus('ALL STOPPED', false);
+        });
+
+        // --- CLEAR ALL ---
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            if (!confirm('Remove all sounds?')) return;
+            while (channels.length > 0) {
+                const ch = channels[0];
+                ch.stop();
+                if (ch.element) ch.element.remove();
+                channels.splice(0, 1);
+            }
+            lastPlayedChannel = null;
+            setStatus('ALL CLEARED', false);
+        });
+
+        // --- ADD SOUND BUTTON ---
+        document.getElementById('addSoundBtn').addEventListener('click', () => {
+            const name = prompt('Enter sound name:', 'SOUND');
+            if (name !== null) {
+                addSound(name || 'SOUND');
+            }
+        });
+
+        // --- KEYBOARD SHORTCUTS ---
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Space') {
+                e.preventDefault();
+                document.getElementById('stopAllBtn').click();
+                return;
+            }
+
+            if (e.key === '+' || e.key === '=') {
+                e.preventDefault();
+                let val = parseInt(masterSlider.value, 10) + 5;
+                val = Math.min(100, val);
+                masterSlider.value = val;
+                masterVolume = val / 100;
+                masterDisplay.textContent = val + '%';
+                if (masterGain) masterGain.gain.value = masterVolume;
+                channels.forEach(ch => ch.updateMaster(masterVolume));
+                setStatus('MASTER: ' + val + '%', false);
+                return;
+            }
+            if (e.key === '-') {
+                e.preventDefault();
+                let val = parseInt(masterSlider.value, 10) - 5;
+                val = Math.max(0, val);
+                masterSlider.value = val;
+                masterVolume = val / 100;
+                masterDisplay.textContent = val + '%';
+                if (masterGain) masterGain.gain.value = masterVolume;
+                channels.forEach(ch => ch.updateMaster(masterVolume));
+                setStatus('MASTER: ' + val + '%', false);
+                return;
+            }
+
+            if (e.key === 'q' || e.key === 'Q') {
+                e.preventDefault();
+                if (lastPlayedChannel) {
+                    lastPlayedChannel.toggleLoop();
+                } else {
+                    setStatus('⚠️ No sound playing', false);
+                }
+                return;
+            }
+
+            if (e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                if (lastPlayedChannel) {
+                    lastPlayedChannel.toggleDuck();
+                } else {
+                    setStatus('⚠️ No sound playing', false);
+                }
+                return;
+            }
+
+            if (e.key === 'r' || e.key === 'R') {
+                e.preventDefault();
+                if (lastPlayedChannel) {
+                    lastPlayedChannel.toggleFade();
+                } else {
+                    setStatus('⚠️ No sound playing', false);
+                }
+                return;
+            }
+
+            if (e.key >= '1' && e.key <= '8') {
+                const target = channels.find(ch => ch.key === e.key);
+                if (target) {
+                    e.preventDefault();
+                    target.play();
+                } else {
+                    setStatus('⚠️ No sound on key ' + e.key, false);
+                }
+                return;
+            }
+        });
+
+        document.addEventListener('click', () => {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        });
+
+        // --- GO ---
+        initDefault();
+        updateConfigFromUI();
+
+        console.log('✨ SOUNDBOARD PRO READY. 1-8 toggle, Q loop, W duck, R fade, Space stop.');
+    })();
+</script>
+</body>
+</html>
