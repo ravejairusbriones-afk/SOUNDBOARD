@@ -2,208 +2,233 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Soundboard · Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>CLI Soundboard · Mobile</title>
     <style>
-        /* --- RESET & BASE --- */
+        /* --- NATIVE CLI RESET --- */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        body, .mixer, .channel, button, .load-btn, .cli-bar, .status-bar, .master-section,
+        input, .channel-name-input {
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+            cursor: default;
+        }
+
+        button, .load-btn, .transport-row button, .cli-bar, input[type="file"],
+        .channel-name-input, .param-slider, input[type="range"] {
+            outline: 0 !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+            touch-action: manipulation;
+        }
+
+        button:focus, .load-btn:focus, .transport-row button:focus, .cli-bar:focus,
+        button:active, .load-btn:active, .transport-row button:active,
+        .channel-name-input:focus, .param-slider:focus, input[type="range"]:focus {
+            outline: 0 !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+
         body {
-            background: #0a0a0c;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            color: #e0e0e0;
+            background: #000000;
+            font-family: 'Lucida Console', 'Courier New', Consolas, monospace;
+            color: #cc0000;
             display: flex;
             justify-content: center;
             align-items: flex-start;
             min-height: 100vh;
-            padding: 12px;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* --- DISABLE SELECTION & FOCUS RINGS --- */
-        * {
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            outline: none !important;
-            box-shadow: none !important;
-        }
-
-        button, input, .param-slider {
-            outline: none !important;
-            box-shadow: none !important;
+            padding: 8px;
         }
 
         .mixer {
-            max-width: 1200px;
+            max-width: 1400px;
             width: 100%;
-            background: #121214;
-            border-radius: 24px;
-            padding: 20px 16px 24px;
-            border: 1px solid #2a2a2e;
-            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8) !important;
+            background: #000000;
+            border: 1px solid #333333;
+            padding: 12px 10px 16px;
         }
 
         /* --- HEADER / MASTER --- */
         .mixer-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             flex-wrap: wrap;
-            gap: 12px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #222226;
-            margin-bottom: 18px;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #222222;
+            margin-bottom: 12px;
         }
 
         .mixer-header h1 {
-            font-weight: 600;
+            font-weight: 400;
             font-size: 1.2rem;
-            letter-spacing: -0.5px;
-            color: #ffffff;
+            letter-spacing: 1px;
+            color: #cc0000;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .mixer-header h1 small {
-            font-weight: 400;
-            font-size: 0.65rem;
-            color: #666;
-            background: #1e1e22;
-            padding: 2px 10px;
-            border-radius: 40px;
-            border: 1px solid #333;
+            font-size: 0.6rem;
+            font-weight: 300;
+            color: #666666;
+            letter-spacing: 0.5px;
+            border: 1px solid #222222;
+            padding: 2px 8px;
+            background: #080808;
         }
 
         .master-section {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
             flex-wrap: wrap;
-            background: #18181c;
-            padding: 6px 14px 6px 12px;
-            border-radius: 60px;
-            border: 1px solid #2a2a2e;
+            background: #080808;
+            padding: 4px 10px 4px 8px;
+            border: 1px solid #222222;
+            width: 100%;
+            justify-content: flex-start;
         }
 
         .master-fader {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 2px;
+            flex: 1;
+            min-width: 80px;
         }
         .master-fader label {
-            font-size: 0.6rem;
+            font-size: 0.5rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #888;
-            font-weight: 600;
+            color: #666666;
+            font-weight: 400;
         }
-        .master-fader input[type="range"] {
-            width: 100px;
-            height: 4px;
-            background: #2a2a2e;
-            border-radius: 10px;
-            -webkit-appearance: none;
-            appearance: none;
-            accent-color: #ff3b3b;
-        }
-        .master-fader input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #ff3b3b;
-            border: 2px solid #ff6b6b;
+
+        .cli-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #000000;
+            border: 1px solid #222222;
+            padding: 4px 6px;
             cursor: pointer;
+            width: 100%;
+            font-family: 'Lucida Console', monospace;
+            font-size: 0.65rem;
+            color: #cc0000;
+            min-height: 28px;
+            overflow: hidden;
         }
-        .master-fader input[type="range"]::-moz-range-thumb {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #ff3b3b;
-            border: 2px solid #ff6b6b;
-            cursor: pointer;
+        .cli-bar:hover {
+            border-color: #444444;
+            background: #050505;
         }
-        .master-vol-display {
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: #ff3b3b;
-            min-width: 36px;
-            text-align: center;
+
+        .cli-bar-label {
+            color: #666666;
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+
+        .cli-bar-fill {
+            background: #000000;
+            color: #cc0000;
+            white-space: pre;
+            letter-spacing: 1px;
+            flex: 1 1 auto;
+            min-width: 20px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cli-bar-text {
+            background: #000000;
+            color: #666666;
+            min-width: 28px;
+            text-align: right;
+            font-size: 0.6rem;
+            flex-shrink: 0;
+        }
+
+        .master-bar {
+            min-width: 100px;
+        }
+        .master-bar .cli-bar-fill {
+            letter-spacing: 2px;
         }
 
         .transport-buttons {
             display: flex;
             gap: 6px;
             flex-wrap: wrap;
+            margin-left: auto;
         }
         .transport-buttons button {
-            background: #222226;
-            border: 1px solid #333337;
-            color: #aaa;
-            padding: 8px 14px;
-            border-radius: 40px;
-            font-weight: 500;
-            font-size: 0.7rem;
+            background: #0a0a0a;
+            border: 1px solid #333333;
+            color: #aa5555;
+            padding: 6px 10px;
+            font-family: 'Lucida Console', monospace;
+            font-weight: 400;
+            font-size: 0.65rem;
             cursor: pointer;
-            transition: background 0.1s;
+            transition: none;
             letter-spacing: 0.3px;
             text-transform: uppercase;
-            font-family: inherit;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
         }
         .transport-buttons button:hover {
-            background: #2c2c32;
-            color: #fff;
+            background: #1a0a0a;
+            border-color: #cc0000;
+            color: #ff6666;
         }
         .transport-buttons .danger:hover {
-            background: #3a1a1a;
-            border-color: #ff3b3b;
-            color: #ff6b6b;
+            border-color: #cc0000;
+            color: #ff4444;
         }
-        .transport-buttons .stop-all:hover {
-            background: #2a2a2e;
-            border-color: #ff3b3b;
-            color: #ff6b6b;
+        .transport-buttons .stop-all {
+            border-color: #2a1a1a;
         }
         .transport-buttons .add-sound {
-            border-color: #2a4a3a;
-            color: #6aaa7a;
+            border-color: #224422;
+            color: #66aa66;
         }
         .transport-buttons .add-sound:hover {
-            background: #1a2a22;
-            border-color: #4a8a5a;
-            color: #8aff9a;
+            border-color: #44cc44;
+            color: #88ff88;
         }
         .transport-buttons .settings-toggle {
-            border-color: #3a3a5a;
+            border-color: #444466;
             color: #8888bb;
-            font-size: 0.9rem;
         }
         .transport-buttons .settings-toggle:hover {
-            background: #2a2a4a;
-            border-color: #6666aa;
+            border-color: #8888cc;
             color: #aaaaff;
         }
 
-        /* --- SETTINGS PANEL --- */
+        /* --- SETTINGS PANEL (Global) --- */
         .settings-panel {
             display: none;
-            background: #18181c;
-            border: 1px solid #2a2a2e;
-            border-radius: 16px;
-            padding: 14px 18px;
-            margin-bottom: 18px;
+            background: #080808;
+            border: 1px solid #333333;
+            padding: 10px 12px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
-            gap: 14px 22px;
+            gap: 12px 16px;
             align-items: center;
         }
         .settings-panel.open {
@@ -213,130 +238,115 @@
         .settings-group {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
         }
         .settings-group label {
-            color: #888;
+            color: #666666;
             font-size: 0.55rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            font-weight: 600;
         }
         .settings-group .settings-input {
-            background: #0a0a0c;
-            border: 1px solid #333;
-            border-radius: 8px;
+            background: #000000;
+            border: 1px solid #333333;
             color: #cc8888;
-            font-family: inherit;
+            font-family: 'Lucida Console', monospace;
             font-size: 0.7rem;
-            padding: 4px 8px;
+            padding: 4px 6px;
             width: 48px;
             text-align: center;
-            font-weight: 500;
         }
         .settings-group .settings-input:focus {
             border-color: #884444;
         }
+        .settings-group .settings-label {
+            color: #666666;
+            font-size: 0.5rem;
+            min-width: 50px;
+        }
         .settings-group .unit {
-            color: #555;
-            font-size: 0.55rem;
+            color: #444444;
+            font-size: 0.5rem;
         }
 
         .settings-reset {
             background: transparent;
-            border: 1px solid #333;
-            border-radius: 40px;
-            color: #888;
-            padding: 4px 16px;
-            font-family: inherit;
+            border: 1px solid #333333;
+            color: #666666;
+            padding: 4px 10px;
+            font-family: 'Lucida Console', monospace;
             font-size: 0.55rem;
             cursor: pointer;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            height: 28px;
         }
         .settings-reset:hover {
             border-color: #884444;
             color: #aa8888;
-            background: #1a0a0a;
         }
 
         /* --- CHANNEL GRID --- */
         .channels {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px;
             margin-top: 4px;
         }
 
-        /* --- CHANNEL STRIP (MODERN PAD) --- */
+        /* --- CHANNEL STRIP --- */
         .channel {
-            background: #16161a;
-            border-radius: 16px;
-            border: 1px solid #242428;
-            padding: 14px 12px 12px;
+            background: #050505;
+            border: 1px solid #1a1a1a;
+            padding: 8px 4px 8px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            transition: border-color 0.15s;
+            transition: none;
             position: relative;
         }
         .channel.active {
-            border-color: #3a2a2a;
+            border-color: #332222;
         }
         .channel.playing {
-            border-color: #ff3b3b;
-            background: #1a1010;
+            border-color: #cc0000;
         }
         .channel.looping {
-            border-color: #ff66aa !important;
+            border-color: #cc4488 !important;
         }
         .channel.ducked {
-            border-color: #ff8833 !important;
+            border-color: #cc8833 !important;
         }
         .channel.faded {
             border-color: #33cccc !important;
         }
 
-        /* LED */
         .led {
             width: 10px;
             height: 10px;
-            border-radius: 50%;
-            background: #2a2a2e;
-            border: 1px solid #333;
+            border-radius: 0;
+            background: #111111;
+            border: 1px solid #222222;
             flex-shrink: 0;
-            transition: background 0.1s;
         }
         .led.loaded {
-            background: #44aa44;
-            border-color: #66cc66;
+            background: #881111;
+            border-color: #cc3333;
         }
         .led.playing-led {
-            background: #ff3b3b;
-            border-color: #ff6b6b;
-            animation: pulse 0.8s infinite alternate;
+            background: #cc0000;
+            border-color: #ff4444;
         }
         .led.looping-led {
-            background: #ff66aa;
-            border-color: #ff88cc;
-            animation: pulse 0.5s infinite alternate;
+            background: #cc4488;
+            border-color: #ff66aa;
         }
         .led.ducked-led {
-            background: #ff8833;
+            background: #cc8833;
             border-color: #ffaa44;
-            animation: pulse 0.6s infinite alternate;
         }
         .led.faded-led {
             background: #33cccc;
             border-color: #66eeee;
-            animation: pulse 0.7s infinite alternate;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 0.4; transform: scale(0.9); }
-            100% { opacity: 1; transform: scale(1.1); }
         }
 
         .channel-top {
@@ -344,36 +354,40 @@
             align-items: center;
             justify-content: space-between;
             width: 100%;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
+            gap: 2px;
         }
 
         .channel-key {
-            background: #222226;
-            border-radius: 40px;
-            padding: 0 10px;
+            background: #0a0a0a;
+            border: 1px solid #222222;
+            padding: 0 6px;
             font-size: 0.6rem;
             font-weight: 700;
-            color: #666;
-            height: 22px;
+            color: #666666;
+            height: 18px;
             display: flex;
             align-items: center;
+            font-family: 'Lucida Console', monospace;
             letter-spacing: 0.5px;
-            border: 1px solid #333;
+            flex-shrink: 0;
         }
 
         .channel-name-input {
             background: transparent;
             border: none;
-            color: #dddddd;
-            font-family: inherit;
-            font-size: 0.8rem;
-            font-weight: 500;
+            color: #aa5555;
+            font-family: 'Lucida Console', monospace;
+            font-size: 0.7rem;
+            font-weight: 400;
             text-align: center;
             flex: 1;
-            padding: 4px 4px;
-            min-width: 30px;
+            padding: 0 2px;
+            min-width: 20px;
             cursor: text;
-            border-bottom: 1px dashed #333;
+            outline: none !important;
+            box-shadow: none !important;
+            border-bottom: 1px dashed #222222;
         }
         .channel-name-input:focus {
             border-bottom-color: #884444;
@@ -382,117 +396,46 @@
         .remove-btn {
             background: transparent;
             border: none;
-            color: #444;
-            font-size: 0.8rem;
+            color: #553333;
+            font-size: 0.7rem;
             cursor: pointer;
             padding: 0 4px;
+            font-family: 'Lucida Console', monospace;
             line-height: 1;
         }
         .remove-btn:hover {
             color: #ff4444;
         }
 
-        /* --- LOAD BUTTON --- */
-        .load-btn {
-            background: #1e1e22;
-            border: 1px solid #2a2a2e;
-            border-radius: 40px;
-            color: #888;
-            padding: 6px 10px;
-            font-size: 0.55rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.1s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            margin: 4px 0 6px;
-            width: 100%;
-            letter-spacing: 0.3px;
-            font-family: inherit;
-            text-transform: uppercase;
-            height: 28px;
-        }
-        .load-btn:hover {
-            background: #2a2a2e;
-            border-color: #444;
-            color: #aaa;
-        }
-        .load-btn.loaded-file {
-            border-color: #3a5a3a;
-            color: #66aa66;
-            background: #121a12;
-        }
-
-        .file-input {
-            display: none;
-        }
-
-        /* --- SLICK SLIDERS (for channel params) --- */
-        .slick-slider {
-            width: 100%;
-            height: 4px;
-            background: #2a2a2e;
-            border-radius: 10px;
-            -webkit-appearance: none;
-            appearance: none;
-            accent-color: #ff3b3b;
-            cursor: pointer;
-        }
-        .slick-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #ff3b3b;
-            border: 2px solid #ff6b6b;
-            cursor: pointer;
-        }
-        .slick-slider::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #ff3b3b;
-            border: 2px solid #ff6b6b;
-            cursor: pointer;
-        }
-
         /* --- COLLAPSIBLE PARAMS --- */
         .params-toggle {
             background: transparent;
-            border: 1px solid #2a2a2e;
-            border-radius: 40px;
-            color: #666;
-            font-size: 0.5rem;
-            padding: 2px 10px;
+            border: 1px solid #222222;
+            color: #555555;
+            font-size: 0.55rem;
+            padding: 2px 4px;
             cursor: pointer;
-            font-family: inherit;
+            font-family: 'Lucida Console', monospace;
             width: 100%;
             text-align: center;
-            margin: 4px 0 2px;
+            margin: 2px 0 2px;
             letter-spacing: 0.5px;
-            height: 22px;
-            transition: background 0.1s;
-            font-weight: 600;
+            transition: none;
         }
         .params-toggle:hover {
-            border-color: #444;
-            color: #999;
-            background: #1a1a1e;
+            border-color: #444444;
+            color: #888888;
         }
 
         .params-panel {
             display: none;
             flex-direction: column;
-            gap: 10px;
+            gap: 4px;
             width: 100%;
-            background: #0e0e10;
-            padding: 10px 8px 8px;
-            border-radius: 12px;
-            border: 1px solid #1e1e22;
-            margin-top: 6px;
+            background: #030303;
+            padding: 4px 4px;
+            border: 1px solid #1a1a1a;
+            margin-top: 2px;
         }
         .params-panel.open {
             display: flex;
@@ -501,286 +444,387 @@
         .param-row {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 4px;
             width: 100%;
             justify-content: space-between;
         }
         .param-row label {
-            color: #888;
-            font-size: 0.55rem;
+            color: #666666;
+            font-size: 0.5rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            font-weight: 600;
-            min-width: 28px;
+            min-width: 24px;
         }
         .param-row input[type="range"] {
             flex: 1;
-            height: 3px;
-            background: #2a2a2e;
-            border-radius: 10px;
-            -webkit-appearance: none;
-            appearance: none;
-            accent-color: #ff6b6b;
+            background: #111111;
+            border: 1px solid #222222;
+            height: 4px;
             cursor: pointer;
+            accent-color: #cc4444;
+            min-width: 20px;
         }
         .param-row input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: #ff6b6b;
-            border: 2px solid #ff8888;
+            width: 16px;
+            height: 16px;
+            border-radius: 0;
+            background: #cc4444;
+            border: 1px solid #884444;
             cursor: pointer;
         }
         .param-row input[type="range"]::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: #ff6b6b;
-            border: 2px solid #ff8888;
+            width: 16px;
+            height: 16px;
+            border-radius: 0;
+            background: #cc4444;
+            border: 1px solid #884444;
             cursor: pointer;
         }
         .param-value {
-            color: #aaa;
-            font-size: 0.6rem;
-            font-weight: 500;
-            min-width: 32px;
+            color: #888888;
+            font-size: 0.5rem;
+            min-width: 24px;
             text-align: right;
-            font-variant-numeric: tabular-nums;
         }
 
-        /* --- TRANSPORT ROW (Play/Stop) --- */
+        /* LOAD BUTTON */
+        .load-btn {
+            background: #080808;
+            border: 1px solid #222222;
+            color: #664444;
+            padding: 4px 6px;
+            font-size: 0.55rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            margin: 4px 0 4px;
+            width: 100%;
+            letter-spacing: 0.3px;
+            font-family: 'Lucida Console', monospace;
+            text-transform: uppercase;
+        }
+        .load-btn:hover {
+            background: #0f0808;
+            border-color: #444444;
+            color: #aa7777;
+        }
+        .load-btn.loaded-file {
+            border-color: #442222;
+            color: #aa5555;
+            background: #0a0505;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* TRANSPORT ROW */
         .transport-row {
             display: flex;
-            gap: 6px;
-            margin: 6px 0 4px;
+            gap: 4px;
+            margin: 2px 0 4px;
             width: 100%;
             justify-content: center;
         }
         .transport-row button {
-            border: 1px solid #2a2a2e;
-            border-radius: 40px;
-            background: #1a1a1e;
-            padding: 6px 16px;
-            font-family: inherit;
-            font-weight: 600;
+            border: 1px solid #1a1a1a;
+            background: #080808;
+            padding: 4px 10px;
+            font-family: 'Lucida Console', monospace;
+            font-weight: 400;
             font-size: 0.7rem;
             cursor: pointer;
-            transition: all 0.1s;
-            color: #888;
+            transition: none;
+            color: #664444;
             text-transform: uppercase;
             letter-spacing: 0.3px;
-            height: 34px;
-            min-width: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            touch-action: manipulation;
         }
         .transport-row .btn-play {
-            border-color: #3a2a2a;
-            color: #ff6b6b;
-            background: #120a0a;
-            flex: 1;
+            border-color: #332222;
+            color: #aa4444;
+            background: #0a0505;
         }
         .transport-row .btn-play:hover {
-            background: #1a1010;
-            border-color: #ff3b3b;
-            color: #ff8888;
-        }
-        .transport-row .btn-play:active {
-            transform: scale(0.95);
+            border-color: #cc0000;
+            color: #ff6666;
         }
         .transport-row .btn-stop {
-            border-color: #2a1a1a;
-            color: #884444;
-            flex: 0.5;
+            border-color: #1a1111;
+            color: #553333;
         }
         .transport-row .btn-stop:hover {
             border-color: #662222;
-            color: #cc6666;
-            background: #1a0a0a;
+            color: #aa4444;
         }
 
-        /* --- VOLUME BAR (now a sleek slider) --- */
-        .vol-slider-wrap {
+        .channel-bar-wrap {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 8px;
             width: 100%;
-            margin-top: 4px;
+            margin-top: 2px;
         }
-        .vol-slider-wrap label {
-            color: #666;
+        .channel-bar-wrap .cli-bar {
+            font-size: 0.55rem;
+            min-height: 18px;
+            padding: 2px 4px;
+        }
+        .channel-bar-wrap .cli-bar-fill {
+            letter-spacing: 1px;
+        }
+        .channel-bar-wrap .cli-bar-text {
             font-size: 0.5rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 600;
-        }
-        .vol-slider-wrap input[type="range"] {
-            flex: 1;
-            height: 3px;
-            background: #2a2a2e;
-            border-radius: 10px;
-            -webkit-appearance: none;
-            appearance: none;
-            accent-color: #ff3b3b;
-            cursor: pointer;
-        }
-        .vol-slider-wrap input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: #ff3b3b;
-            border: 2px solid #ff6b6b;
-            cursor: pointer;
-        }
-        .vol-slider-wrap input[type="range"]::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: #ff3b3b;
-            border: 2px solid #ff6b6b;
-            cursor: pointer;
-        }
-        .vol-slider-wrap .vol-value {
-            color: #aaa;
-            font-size: 0.6rem;
-            font-weight: 500;
-            min-width: 32px;
-            text-align: right;
-            font-variant-numeric: tabular-nums;
+            min-width: 20px;
         }
 
         .file-status {
             font-size: 0.45rem;
-            color: #555;
+            color: #444444;
             margin-top: 2px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             max-width: 100%;
             text-align: center;
-            height: 14px;
-            font-family: monospace;
+            height: 12px;
+            font-family: 'Lucida Console', monospace;
         }
 
         .loop-status, .duck-status, .fade-status {
             font-size: 0.45rem;
-            font-weight: 700;
-            height: 14px;
+            font-weight: 600;
+            height: 12px;
             margin-top: 1px;
             text-align: center;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-family: 'Lucida Console', monospace;
         }
-        .loop-status { color: #ff66aa; }
-        .duck-status { color: #ff8833; }
+        .loop-status { color: #cc4488; }
+        .duck-status { color: #cc8833; }
         .fade-status { color: #33cccc; }
 
-        /* --- STATUS BAR --- */
         .status-bar {
-            margin-top: 18px;
-            padding-top: 14px;
-            border-top: 1px solid #1e1e22;
-            font-size: 0.7rem;
-            color: #555;
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #111111;
+            font-size: 0.6rem;
+            color: #555555;
             text-align: center;
-            min-height: 28px;
+            min-height: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 8px;
+            gap: 4px;
             flex-wrap: wrap;
-            font-family: monospace;
-            background: #0e0e10;
-            border-radius: 60px;
-            padding: 8px 16px;
-            border: 1px solid #1a1a1e;
+            font-family: 'Lucida Console', monospace;
+            background: #030303;
+            padding: 6px 8px;
+            border: 1px solid #111111;
+        }
+        .status-bar .highlight {
+            color: #cc0000;
+            font-weight: 600;
+        }
+        .status-bar .loop-hint {
+            color: #cc4488;
+            font-weight: 600;
+        }
+        .status-bar .duck-hint {
+            color: #cc8833;
+            font-weight: 600;
+        }
+        .status-bar .fade-hint {
+            color: #33cccc;
+            font-weight: 600;
         }
         .status-bar .key {
-            background: #1a1a1e;
-            border: 1px solid #2a2a2e;
-            border-radius: 4px;
-            padding: 0 8px;
-            color: #888;
-            font-size: 0.65rem;
+            border: 1px solid #222222;
+            padding: 0 6px;
+            background: #080808;
+            color: #aa5555;
         }
-        .status-bar .highlight { color: #ff6b6b; font-weight: 600; }
-        .status-bar .loop-hint { color: #ff66aa; font-weight: 600; }
-        .status-bar .duck-hint { color: #ff8833; font-weight: 600; }
-        .status-bar .fade-hint { color: #33cccc; font-weight: 600; }
 
-        /* --- RESPONSIVE TWEAKS --- */
-        @media (max-width: 700px) {
+        /* --- MOBILE OPTIMIZATION --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 4px;
+            }
+            .mixer {
+                padding: 8px 6px 12px;
+            }
             .mixer-header {
                 flex-direction: column;
                 align-items: stretch;
-                gap: 10px;
+                gap: 6px;
+            }
+            .mixer-header h1 {
+                font-size: 1.0rem;
+                justify-content: center;
             }
             .master-section {
-                border-radius: 40px;
-                justify-content: space-between;
-                padding: 6px 14px;
-            }
-            .channels {
-                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-                gap: 10px;
-            }
-            .transport-buttons button {
-                font-size: 0.6rem;
-                padding: 6px 10px;
-                height: 32px;
-            }
-            .master-fader input[type="range"] {
-                width: 70px;
-            }
-        }
-        @media (max-width: 450px) {
-            .channels {
-                grid-template-columns: repeat(2, 1fr);
+                flex-wrap: wrap;
+                justify-content: center;
+                padding: 6px 8px;
                 gap: 8px;
             }
-            .mixer {
-                padding: 12px 8px;
-                border-radius: 16px;
+            .master-fader {
+                min-width: 100px;
+                flex: 1 1 100%;
             }
-            .channel {
-                padding: 10px 6px;
+            .master-bar .cli-bar-fill {
+                letter-spacing: 1px;
             }
-            .transport-row .btn-play {
+            .transport-buttons {
+                margin-left: 0;
+                justify-content: center;
+                width: 100%;
+            }
+            .transport-buttons button {
+                padding: 8px 8px;
                 font-size: 0.6rem;
-                min-width: 40px;
-                padding: 4px 10px;
+                flex: 1 1 auto;
             }
-            .transport-row .btn-stop {
-                font-size: 0.6rem;
-                min-width: 30px;
-                padding: 4px 8px;
-            }
-            .settings-panel {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
-            .settings-group {
-                justify-content: space-between;
-            }
-        }
-        @media (max-width: 380px) {
+
             .channels {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, 1fr);
                 gap: 6px;
+            }
+
+            .channel {
+                padding: 6px 4px;
             }
             .channel-key {
                 font-size: 0.5rem;
-                padding: 0 6px;
-                height: 18px;
+                height: 16px;
+                padding: 0 4px;
             }
             .channel-name-input {
                 font-size: 0.65rem;
+                min-width: 16px;
+            }
+            .remove-btn {
+                font-size: 0.6rem;
+                padding: 0 2px;
+            }
+
+            .load-btn {
+                font-size: 0.5rem;
+                padding: 4px 4px;
+                margin: 2px 0;
+            }
+            .transport-row button {
+                font-size: 0.6rem;
+                padding: 6px 8px;
+            }
+            .params-toggle {
+                font-size: 0.5rem;
+                padding: 2px 2px;
+            }
+            .param-row input[type="range"] {
+                height: 6px;
+            }
+            .param-row input[type="range"]::-webkit-slider-thumb {
+                width: 20px;
+                height: 20px;
+            }
+            .param-row input[type="range"]::-moz-range-thumb {
+                width: 20px;
+                height: 20px;
+            }
+            .param-value {
+                font-size: 0.45rem;
+                min-width: 20px;
+            }
+
+            .cli-bar {
+                min-height: 24px;
+                font-size: 0.55rem;
+                padding: 2px 4px;
+            }
+            .cli-bar-text {
+                font-size: 0.5rem;
+                min-width: 20px;
+            }
+            .file-status {
+                font-size: 0.4rem;
+                height: 10px;
+            }
+            .loop-status, .duck-status, .fade-status {
+                font-size: 0.4rem;
+                height: 10px;
+            }
+
+            .settings-panel {
+                padding: 8px 6px;
+                gap: 8px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .settings-group {
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            .settings-group .settings-input {
+                width: 60px;
+                padding: 6px 4px;
+                font-size: 0.65rem;
+            }
+            .settings-reset {
+                padding: 6px 8px;
+                width: 100%;
+                text-align: center;
+            }
+
+            .status-bar {
+                font-size: 0.5rem;
+                padding: 4px 4px;
+                gap: 2px;
+            }
+            .status-bar .key {
+                padding: 0 4px;
+                font-size: 0.5rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .channels {
+                grid-template-columns: 1fr 1fr;
+                gap: 4px;
+            }
+            .transport-buttons button {
+                padding: 6px 4px;
+                font-size: 0.5rem;
+            }
+            .transport-row button {
+                padding: 4px 6px;
+                font-size: 0.5rem;
+            }
+            .master-fader {
+                min-width: 60px;
+            }
+            .cli-bar {
+                font-size: 0.45rem;
+                min-height: 20px;
+            }
+            .cli-bar-text {
+                min-width: 16px;
+                font-size: 0.4rem;
+            }
+            .param-row input[type="range"] {
+                height: 8px;
+            }
+            .param-row input[type="range"]::-webkit-slider-thumb {
+                width: 24px;
+                height: 24px;
+            }
+            .param-row input[type="range"]::-moz-range-thumb {
+                width: 24px;
+                height: 24px;
             }
         }
     </style>
@@ -791,20 +835,23 @@
     <!-- HEADER -->
     <div class="mixer-header">
         <h1>
-            🎛️ Soundboard
-            <small>pro</small>
+            C:\&gt; SOUNDBOARD
+            <small>v2.6 · mobile</small>
         </h1>
         <div class="master-section">
             <div class="master-fader">
-                <label>Master</label>
-                <input type="range" id="masterVol" min="0" max="100" value="100" />
-                <span class="master-vol-display" id="masterDisplay">100%</span>
+                <label>MASTER</label>
+                <div class="cli-bar master-bar" id="masterBar">
+                    <span class="cli-bar-label">VOL</span>
+                    <span class="cli-bar-fill" id="masterFill">[██████████]</span>
+                    <span class="cli-bar-text" id="masterText">100%</span>
+                </div>
             </div>
             <div class="transport-buttons">
-                <button class="stop-all" id="stopAllBtn">⏹ Stop</button>
-                <button class="add-sound" id="addSoundBtn">+ Add</button>
+                <button class="stop-all" id="stopAllBtn">STOP ALL</button>
+                <button class="add-sound" id="addSoundBtn">+ ADD</button>
                 <button class="settings-toggle" id="settingsToggle">⚙</button>
-                <button class="danger" id="clearAllBtn">✕</button>
+                <button class="danger" id="clearAllBtn">CLEAR</button>
             </div>
         </div>
     </div>
@@ -812,21 +859,21 @@
     <!-- SETTINGS PANEL (Global) -->
     <div class="settings-panel" id="settingsPanel">
         <div class="settings-group">
-            <label>Duck Down</label>
+            <span class="settings-label">DUCK DOWN</span>
             <input type="number" class="settings-input" id="duckDownSpeed" value="2.5" step="0.1" min="0.1" max="30" />
             <span class="unit">sec</span>
         </div>
         <div class="settings-group">
-            <label>Duck Up</label>
+            <span class="settings-label">DUCK UP</span>
             <input type="number" class="settings-input" id="duckUpSpeed" value="3.5" step="0.1" min="0.1" max="30" />
             <span class="unit">sec</span>
         </div>
         <div class="settings-group">
-            <label>Fade (R)</label>
+            <span class="settings-label">FADE (R)</span>
             <input type="number" class="settings-input" id="fadeSpeed" value="2.5" step="0.1" min="0.1" max="30" />
             <span class="unit">sec</span>
         </div>
-        <button class="settings-reset" id="resetSettingsBtn">Reset</button>
+        <button class="settings-reset" id="resetSettingsBtn">RESET</button>
     </div>
 
     <!-- CHANNELS -->
@@ -834,7 +881,7 @@
 
     <!-- STATUS BAR -->
     <div class="status-bar" id="statusBar">
-        <span><span class="key">1–8</span> toggle · <span class="key">Space</span> stop · <span class="key">Q</span> loop · <span class="key">W</span> duck · <span class="key">R</span> fade · <span class="key">+/-</span> master</span>
+        <span>[ <span class="key">1–8</span> toggle · <span class="key">SPACE</span> stop all · <span class="key">Q</span> loop · <span class="key">W</span> duck · <span class="key">R</span> fade · <span class="key">+</span><span class="key">-</span> master ]</span>
     </div>
 </div>
 
@@ -852,8 +899,6 @@
         const fadeInput = document.getElementById('fadeSpeed');
         const settingsPanel = document.getElementById('settingsPanel');
         const settingsToggle = document.getElementById('settingsToggle');
-        const masterSlider = document.getElementById('masterVol');
-        const masterDisplay = document.getElementById('masterDisplay');
 
         // --- STATE ---
         let audioCtx = null;
@@ -864,6 +909,9 @@
 
         const grid = document.getElementById('channelGrid');
         const statusBar = document.getElementById('statusBar');
+        const masterFill = document.getElementById('masterFill');
+        const masterText = document.getElementById('masterText');
+        const masterBar = document.getElementById('masterBar');
 
         let nextId = 0;
 
@@ -896,9 +944,19 @@
             statusBar.innerHTML = msg;
             if (!isPermanent) {
                 statusTimeout = setTimeout(() => {
-                    statusBar.innerHTML = `<span><span class="key">1–8</span> toggle · <span class="key">Space</span> stop · <span class="key">Q</span> loop · <span class="key">W</span> duck · <span class="key">R</span> fade · <span class="key">+/-</span> master</span>`;
+                    statusBar.innerHTML = `[ <span class="key">1–8</span> toggle · <span class="key">SPACE</span> stop all · <span class="key">Q</span> loop · <span class="key">W</span> duck · <span class="key">R</span> fade · <span class="key">+</span><span class="key">-</span> master ]`;
                 }, 4000);
             }
+        }
+
+        function renderBar(fillEl, textEl, volume) {
+            const pct = Math.round(volume * 100);
+            const blocks = 10;
+            const filled = Math.round(volume * blocks);
+            const empty = blocks - filled;
+            const bar = '[' + '█'.repeat(filled) + '░'.repeat(empty) + ']';
+            fillEl.textContent = bar;
+            textEl.textContent = pct + '%';
         }
 
         // --- LINEAR GAIN RAMP ---
@@ -925,7 +983,6 @@
             requestAnimationFrame(update);
         }
 
-        // --- AUDIO ENGINE ---
         function initAudio() {
             if (!audioCtx) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -939,23 +996,23 @@
 
         function getMaster() { return masterVolume; }
 
-        // --- MASTER VOLUME ---
-        masterSlider.addEventListener('input', () => {
-            const val = parseInt(masterSlider.value, 10);
-            masterVolume = val / 100;
-            masterDisplay.textContent = val + '%';
+        masterBar.addEventListener('click', (e) => {
+            const rect = masterBar.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const width = rect.width;
+            let percent = Math.min(1, Math.max(0, x / width));
+            masterVolume = percent;
+            renderBar(masterFill, masterText, masterVolume);
             if (masterGain) masterGain.gain.value = masterVolume;
             channels.forEach(ch => ch.updateMaster(masterVolume));
-            setStatus('MASTER: ' + val + '%', false);
+            setStatus('MASTER: ' + Math.round(masterVolume * 100) + '%', false);
         });
 
-        // --- SETTINGS TOGGLE ---
         settingsToggle.addEventListener('click', () => {
             settingsPanel.classList.toggle('open');
             settingsToggle.textContent = settingsPanel.classList.contains('open') ? '✕' : '⚙';
         });
 
-        // --- SETTINGS INPUT EVENTS ---
         [duckDownInput, duckUpInput, fadeInput].forEach(input => {
             input.addEventListener('change', () => {
                 updateConfigFromUI();
@@ -1000,7 +1057,6 @@
                 strip.className = 'channel';
                 strip.dataset.id = this.id;
 
-                // TOP
                 const top = document.createElement('div');
                 top.className = 'channel-top';
 
@@ -1037,15 +1093,16 @@
                 top.appendChild(keySpan);
                 top.appendChild(removeBtn);
 
-                // LOAD
                 const loadBtn = document.createElement('button');
                 loadBtn.className = 'load-btn';
-                loadBtn.textContent = '📂 Load';
+                loadBtn.textContent = '[ LOAD ]';
+
                 const fileInput = document.createElement('input');
                 fileInput.type = 'file';
                 fileInput.accept = 'audio/*';
                 fileInput.className = 'file-input';
                 fileInput.addEventListener('change', (e) => this._onFileSelect(e));
+
                 loadBtn.addEventListener('click', (e) => {
                     e.preventDefault();
                     fileInput.click();
@@ -1055,7 +1112,7 @@
                 status.className = 'file-status';
                 status.textContent = '—';
 
-                // PARAMS TOGGLE
+                // PARAMS TOGGLE & PANEL
                 const toggleBtn = document.createElement('button');
                 toggleBtn.className = 'params-toggle';
                 toggleBtn.textContent = '▼ PARAMS';
@@ -1074,7 +1131,6 @@
                 lvlLabel.textContent = 'LVL';
                 const lvlSlider = document.createElement('input');
                 lvlSlider.type = 'range';
-                lvlSlider.className = 'slick-slider';
                 lvlSlider.min = 0;
                 lvlSlider.max = 100;
                 lvlSlider.value = 100;
@@ -1096,7 +1152,6 @@
                 finLabel.textContent = 'FIN';
                 const finSlider = document.createElement('input');
                 finSlider.type = 'range';
-                finSlider.className = 'slick-slider';
                 finSlider.min = 0;
                 finSlider.max = 100;
                 finSlider.value = 0;
@@ -1118,7 +1173,6 @@
                 fotLabel.textContent = 'FOT';
                 const fotSlider = document.createElement('input');
                 fotSlider.type = 'range';
-                fotSlider.className = 'slick-slider';
                 fotSlider.min = 0;
                 fotSlider.max = 100;
                 fotSlider.value = 0;
@@ -1137,51 +1191,62 @@
                 panel.appendChild(finRow);
                 panel.appendChild(fotRow);
 
-                // TRANSPORT
+                // TRANSPORT ROW
                 const tRow = document.createElement('div');
                 tRow.className = 'transport-row';
 
                 const playBtn = document.createElement('button');
                 playBtn.className = 'btn-play';
-                playBtn.textContent = '▶ Play';
+                playBtn.textContent = '>';
                 playBtn.addEventListener('click', () => this.play());
 
                 const stopBtn = document.createElement('button');
                 stopBtn.className = 'btn-stop';
-                stopBtn.textContent = '■';
+                stopBtn.textContent = 'X';
                 stopBtn.addEventListener('click', () => this.stop());
 
                 tRow.appendChild(playBtn);
                 tRow.appendChild(stopBtn);
 
-                // VOLUME SLIDER
-                const volWrap = document.createElement('div');
-                volWrap.className = 'vol-slider-wrap';
-                const volLabel = document.createElement('label');
-                volLabel.textContent = 'Vol';
-                const volSlider = document.createElement('input');
-                volSlider.type = 'range';
-                volSlider.className = 'slick-slider';
-                volSlider.min = 0;
-                volSlider.max = 100;
-                volSlider.value = 100;
-                const volVal = document.createElement('span');
-                volVal.className = 'vol-value';
-                volVal.textContent = '100%';
-                volSlider.addEventListener('input', () => {
-                    this.volume = parseInt(volSlider.value, 10) / 100;
-                    volVal.textContent = Math.round(this.volume * 100) + '%';
+                // VOL BAR
+                const barWrap = document.createElement('div');
+                barWrap.className = 'channel-bar-wrap';
+
+                const bar = document.createElement('div');
+                bar.className = 'cli-bar';
+                bar.dataset.channelId = this.id;
+
+                const barLabel = document.createElement('span');
+                barLabel.className = 'cli-bar-label';
+                barLabel.textContent = 'VOL';
+
+                const barFill = document.createElement('span');
+                barFill.className = 'cli-bar-fill';
+                barFill.id = `bar-fill-${this.id}`;
+
+                const barText = document.createElement('span');
+                barText.className = 'cli-bar-text';
+                barText.id = `bar-text-${this.id}`;
+
+                bar.appendChild(barLabel);
+                bar.appendChild(barFill);
+                bar.appendChild(barText);
+                barWrap.appendChild(bar);
+
+                bar.addEventListener('click', (e) => {
+                    const rect = bar.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const width = rect.width;
+                    let percent = Math.min(1, Math.max(0, x / width));
+                    this.volume = percent;
+                    renderBar(barFill, barText, this.volume);
                     if (this.gainNode) {
                         const target = this._computeTargetVolume();
                         linearGainRamp(this.gainNode, this.gainNode.gain.value, target, 200);
                     }
                     setStatus(this.name + ' VOL: ' + Math.round(this.volume * 100) + '%', false);
                 });
-                volWrap.appendChild(volLabel);
-                volWrap.appendChild(volSlider);
-                volWrap.appendChild(volVal);
 
-                // STATUS LINES
                 const loopStatus = document.createElement('div');
                 loopStatus.className = 'loop-status';
                 const duckStatus = document.createElement('div');
@@ -1189,7 +1254,6 @@
                 const fadeStatus = document.createElement('div');
                 fadeStatus.className = 'fade-status';
 
-                // ASSEMBLE
                 strip.appendChild(top);
                 strip.appendChild(loadBtn);
                 strip.appendChild(fileInput);
@@ -1197,7 +1261,7 @@
                 strip.appendChild(toggleBtn);
                 strip.appendChild(panel);
                 strip.appendChild(tRow);
-                strip.appendChild(volWrap);
+                strip.appendChild(barWrap);
                 strip.appendChild(loopStatus);
                 strip.appendChild(duckStatus);
                 strip.appendChild(fadeStatus);
@@ -1210,8 +1274,9 @@
                 this.status = status;
                 this.playBtn = playBtn;
                 this.stopBtn = stopBtn;
-                this.volSlider = volSlider;
-                this.volVal = volVal;
+                this.bar = bar;
+                this.barFill = barFill;
+                this.barText = barText;
                 this.loopStatus = loopStatus;
                 this.duckStatus = duckStatus;
                 this.fadeStatus = fadeStatus;
@@ -1225,6 +1290,7 @@
                 this.fotVal = fotVal;
 
                 grid.appendChild(strip);
+                renderBar(this.barFill, this.barText, this.volume);
             }
 
             _remove() {
@@ -1255,15 +1321,15 @@
                     ctx.decodeAudioData(arrayBuf, (buffer) => {
                         this.buffer = buffer;
                         this.loaded = true;
-                        this.status.textContent = '✓ ' + file.name;
+                        this.status.textContent = '✓' + file.name;
                         this.led.className = 'led loaded';
                         this.element.classList.add('active');
-                        this.loadBtn.textContent = '🔄 Replace';
+                        this.loadBtn.textContent = '[ REPLACE ]';
                         this.loadBtn.classList.add('loaded-file');
                         setStatus('LOADED: ' + file.name, false);
                     }, (err) => {
                         console.error('Decode error:', err);
-                        this.status.textContent = '✗ ERR';
+                        this.status.textContent = 'ERR';
                         this.loaded = false;
                         setStatus('DECODE FAIL: ' + file.name, false);
                     });
@@ -1297,6 +1363,7 @@
                 });
             }
 
+            // --- PLAY WITH TOGGLE ---
             play() {
                 lastPlayedChannel = this;
 
@@ -1315,12 +1382,12 @@
                     this.status.textContent = 'LOAD FIRST';
                     setStatus('⚠️ ' + this.name + ': no audio', false);
                     setTimeout(() => {
-                        this.status.textContent = this.fileName ? '✓ ' + this.fileName : '—';
+                        this.status.textContent = this.fileName ? '✓' + this.fileName : '—';
                     }, 1500);
                     return;
                 }
 
-                // TOGGLE: if playing, stop
+                // ***** TOGGLE: if already playing, stop it *****
                 if (this.source) {
                     this.stop();
                     return;
@@ -1365,7 +1432,7 @@
                 if (this.isLooping) {
                     this.led.className = 'led looping-led';
                     this.element.classList.add('looping');
-                    this.loopStatus.textContent = '🔁 LOOP';
+                    this.loopStatus.textContent = 'LOOP';
                 } else {
                     this.element.classList.remove('looping');
                     this.loopStatus.textContent = '';
@@ -1471,7 +1538,7 @@
                 if (this.isDucked) {
                     this.element.classList.add('ducked');
                     this.led.className = 'led ducked-led';
-                    this.duckStatus.textContent = '🔇 DUCK';
+                    this.duckStatus.textContent = 'DUCK';
                     setStatus('DUCK ' + this.name + ' → 17%', true);
                 } else {
                     this.element.classList.remove('ducked');
@@ -1494,7 +1561,7 @@
                 if (this.isFaded) {
                     this.element.classList.add('faded');
                     this.led.className = 'led faded-led';
-                    this.fadeStatus.textContent = '🌀 FADE';
+                    this.fadeStatus.textContent = 'FADE';
                     setStatus('FADE OUT: ' + this.name + ' → 0%', true);
                 } else {
                     this.element.classList.remove('faded');
@@ -1521,7 +1588,7 @@
                 if (this.isLooping) {
                     this.led.className = 'led looping-led';
                     this.element.classList.add('looping');
-                    this.loopStatus.textContent = '🔁 LOOP';
+                    this.loopStatus.textContent = 'LOOP';
                     setStatus('LOOP ON: ' + this.name, true);
                 } else {
                     this.led.className = 'led playing-led';
@@ -1605,26 +1672,20 @@
 
             if (e.key === '+' || e.key === '=') {
                 e.preventDefault();
-                let val = parseInt(masterSlider.value, 10) + 5;
-                val = Math.min(100, val);
-                masterSlider.value = val;
-                masterVolume = val / 100;
-                masterDisplay.textContent = val + '%';
+                masterVolume = Math.min(1, masterVolume + 0.05);
+                renderBar(masterFill, masterText, masterVolume);
                 if (masterGain) masterGain.gain.value = masterVolume;
                 channels.forEach(ch => ch.updateMaster(masterVolume));
-                setStatus('MASTER: ' + val + '%', false);
+                setStatus('MASTER: ' + Math.round(masterVolume * 100) + '%', false);
                 return;
             }
             if (e.key === '-') {
                 e.preventDefault();
-                let val = parseInt(masterSlider.value, 10) - 5;
-                val = Math.max(0, val);
-                masterSlider.value = val;
-                masterVolume = val / 100;
-                masterDisplay.textContent = val + '%';
+                masterVolume = Math.max(0, masterVolume - 0.05);
+                renderBar(masterFill, masterText, masterVolume);
                 if (masterGain) masterGain.gain.value = masterVolume;
                 channels.forEach(ch => ch.updateMaster(masterVolume));
-                setStatus('MASTER: ' + val + '%', false);
+                setStatus('MASTER: ' + Math.round(masterVolume * 100) + '%', false);
                 return;
             }
 
@@ -1658,11 +1719,12 @@
                 return;
             }
 
+            // Number keys 1-8: Toggle play/stop
             if (e.key >= '1' && e.key <= '8') {
                 const target = channels.find(ch => ch.key === e.key);
                 if (target) {
                     e.preventDefault();
-                    target.play();
+                    target.play(); // toggle logic lives inside play()
                 } else {
                     setStatus('⚠️ No sound on key ' + e.key, false);
                 }
@@ -1676,9 +1738,10 @@
 
         // --- GO ---
         initDefault();
+        renderBar(masterFill, masterText, masterVolume);
         updateConfigFromUI();
 
-        console.log('✨ SOUNDBOARD PRO READY. 1-8 toggle, Q loop, W duck, R fade, Space stop.');
+        console.log('CLI SOUNDBOARD READY. Press 1-8 to toggle play/stop, Q loop, W duck, R fade.');
     })();
 </script>
 </body>
